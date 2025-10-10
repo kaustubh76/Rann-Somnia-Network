@@ -1,0 +1,335 @@
+# RANN → SOMNIA BLOCKCHAIN MIGRATION - GLOBAL RULES
+
+## PROJECT CONTEXT
+This is the RANN project - an AI-powered Web3 battle arena game originally built on Flow blockchain with NEAR AI integration. We are migrating it to Somnia Blockchain for the Somnia AI Hackathon (Sep 29 - Oct 28, 2025).
+
+### ORIGINAL TECH STACK
+- Blockchain: Flow Testnet (Chain ID: 545)
+- Smart Contracts: Solidity 0.8.24
+- AI Layer: NEAR AI Agents (4 specialized agents)
+- Frontend: Next.js 15 + React 19 + TypeScript
+- VRF: Flow's Cadence Arch (native VRF)
+
+### TARGET TECH STACK (SOMNIA)
+- Blockchain: Somnia Testnet
+- Smart Contracts: Solidity (EVM-compatible)
+- AI Layer: On-chain AI agents on Somnia
+- Frontend: Next.js (existing)
+- VRF: Somnia-compatible solution
+
+## CORE ARCHITECTURE UNDERSTANDING
+
+### Smart Contracts (2,697 lines)
+1. **RannToken.sol** - ERC-20 game token
+2. **YodhaNFT.sol** - ERC-721 warrior NFTs with dynamic traits
+3. **Kurukshetra.sol** - Battle arena (1,030 lines, most complex)
+4. **KurukshetraFactory.sol** - Arena factory pattern
+5. **Bazaar.sol** - NFT marketplace
+6. **Gurukul.sol** - Training system
+
+### AI Agents (NEAR → Somnia Migration)
+1. **attributes-generator** - Personality trait generation
+2. **traits-generator** - Game stat conversion
+3. **psychological-answer-analyzer** - Training analysis
+4. **move_choser** - Real-time battle decisions (CRITICAL)
+
+### Key Game Mechanics
+- 5 combat moves: STRIKE, TAUNT, DODGE, SPECIAL, RECOVER
+- 5 ranking tiers: UNRANKED, BRONZE, SILVER, GOLD, PLATINUM
+- 70-second betting phase, 30-second battle rounds
+- Influence/Defluence system for battle modifications
+- Dynamic trait system via AI-powered training
+
+## MIGRATION STRATEGY
+
+### Phase 1: Research & Planning
+- Study Somnia documentation thoroughly
+- Identify VRF solution on Somnia
+- Understand Somnia's AI agent capabilities
+- Map NEAR AI → Somnia AI migration path
+- Document all breaking changes
+
+### Phase 2: Smart Contract Migration
+- Update all contract addresses and chain IDs
+- Replace Flow VRF with Somnia equivalent
+- Adapt ECDSA signature verification for Somnia
+- Test gas optimization on Somnia network
+- Deploy to Somnia Testnet
+
+### Phase 3: AI Agent Migration
+- Port NEAR AI agents to Somnia on-chain agents
+- Maintain same decision-making logic
+- Ensure cross-chain authentication works
+- Test AI response times and costs
+
+### Phase 4: Frontend Updates
+- Update RPC endpoints to Somnia
+- Modify wallet connection for Somnia
+- Update contract ABIs and addresses
+- Test all user flows
+
+### Phase 5: Testing & Optimization
+- End-to-end testing on Somnia Testnet
+- Gas optimization
+- Security audit
+- Performance benchmarking
+
+## HACKATHON REQUIREMENTS CHECKLIST
+
+✅ MUST HAVE:
+- [ ] Public GitHub repository
+- [ ] Minimum 2 commits with detailed history
+- [ ] Comprehensive README with setup instructions
+- [ ] Open-source license (MIT recommended)
+- [ ] Working dApp deployed on Somnia Testnet
+- [ ] All contract addresses documented
+- [ ] Demo video (≤5 minutes)
+
+✅ TRACK SELECTION:
+**Gaming Agents Track** - Perfect fit for RANN
+- AI agents that improve gameplay
+- Autonomous battle system
+- Real-time decision-making
+- Enhanced user engagement
+
+✅ JUDGING CRITERIA:
+1. **Originality** - AI-powered autonomous battles (unique)
+2. **Impact** - New gaming paradigm with true AI autonomy
+3. **Technical Complexity** - Cross-chain AI, VRF, dynamic NFTs
+4. **Completeness** - Full game loop already implemented
+5. **Usability** - Polished UI/UX with real-time updates
+
+## DEVELOPMENT RULES
+
+### Rule 1: NEVER Break Existing Functionality
+- Before modifying any contract, read it completely
+- Understand all dependencies and interactions
+- Test rigorously after each change
+- Maintain backward compatibility where possible
+
+### Rule 2: Document Everything
+- Add inline comments for all Somnia-specific changes
+- Update README with migration notes
+- Create MIGRATION.md documenting the process
+- Log all issues encountered and solutions
+
+### Rule 3: Security First
+- All AI inputs must be verified
+- Maintain ECDSA signature verification
+- No new reentrancy vulnerabilities
+- Test edge cases thoroughly
+
+### Rule 4: Gas Optimization
+- Somnia may have different gas costs than Flow
+- Optimize loops and storage operations
+- Use events instead of storage where appropriate
+- Batch operations when possible
+
+### Rule 5: AI Agent Priority
+- AI agents are core differentiator for hackathon
+- Ensure move_choser agent works flawlessly
+- Maintain personality-driven decision making
+- Test AI responses under load
+
+### Rule 6: Testing Protocol
+- Write tests for all modified contracts
+- Test on Somnia Testnet before claiming completion
+- Create test scenarios for all game flows
+- Document test results
+
+### Rule 7: Code Quality
+- Follow existing code style and patterns
+- Use meaningful variable names
+- Keep functions focused and small
+- Maintain separation of concerns
+
+### Rule 8: Version Control
+- Commit frequently with clear messages
+- Use branches for major features
+- Tag releases appropriately
+- Keep main branch stable
+
+## RISK MITIGATION
+
+### High-Risk Areas
+1. **VRF Migration** - Flow's 1-2s randomness is critical
+   - Research Somnia VRF solutions early
+   - Have fallback randomness strategy
+   - Test extensively
+
+2. **AI Agent Migration** - NEAR → Somnia is complex
+   - Start with simple agent first
+   - Maintain same input/output formats
+   - Test decision quality
+
+3. **Gas Costs** - Unknown Somnia gas economics
+   - Monitor costs in testing
+   - Optimize before deployment
+   - Consider economic model adjustments
+
+4. **Battle Timing** - 70s/30s intervals are hardcoded
+   - Ensure Somnia block times work
+   - Test timing precision
+   - Adjust if needed
+
+### Contingency Plans
+- Keep Flow contracts as reference
+- Maintain modular architecture for easy swaps
+- Have manual fallbacks for automation
+- Regular backups of working state
+
+## SUCCESS METRICS
+
+### Minimum Viable Product (MVP)
+- [ ] All 5 contracts deployed on Somnia Testnet
+- [ ] At least 2 AI agents working (move_choser + one other)
+- [ ] Basic battle flow functional
+- [ ] NFT minting and trading works
+- [ ] Frontend connects to Somnia
+
+### Competitive Product
+- [ ] All 4 AI agents migrated successfully
+- [ ] Full game loop with training system
+- [ ] Marketplace fully functional
+- [ ] Polished UI with real-time updates
+- [ ] Comprehensive documentation
+- [ ] Professional demo video
+
+### Winning Product
+- [ ] All MVP + Competitive features
+- [ ] Gas-optimized contracts
+- [ ] Enhanced AI agent capabilities
+- [ ] Additional Somnia-specific features
+- [ ] Excellent UX/UI polish
+- [ ] Strong community engagement strategy
+
+## CODING CONVENTIONS
+
+### Solidity
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/**
+ * @title ContractName
+ * @author Team RANN
+ * @notice Brief description
+ * @dev Detailed implementation notes
+ * @custom:migration Somnia-specific changes documented here
+ */
+```
+
+### TypeScript
+```typescript
+// Clear interfaces for all data structures
+interface BattleState {
+  round: number;
+  yodha1Damage: bigint;
+  yodha2Damage: bigint;
+}
+
+// Use descriptive function names
+async function fetchBattleStateFromSomnia(arenaAddress: string): Promise<BattleState>
+```
+
+### Git Commits
+```
+feat(contracts): migrate Kurukshetra to Somnia VRF
+fix(frontend): update RPC endpoints for Somnia testnet
+docs(readme): add Somnia deployment instructions
+test(battle): add end-to-end battle flow tests
+```
+
+## WHEN TO USE AGENTS
+
+### Planning Agent
+- Before starting any major feature
+- When architecture decisions needed
+- For migration strategy discussions
+- To evaluate multiple approaches
+
+### Validation Agent
+- After completing any contract changes
+- Before deploying to testnet
+- When security concerns arise
+- For code quality reviews
+
+### Implementation Agent
+- For repetitive code migrations
+- When implementing well-defined features
+- For frontend component updates
+- For test suite creation
+
+## COMMUNICATION PROTOCOL
+
+### Daily Standup (Self-Review)
+1. What was completed yesterday?
+2. What's the plan for today?
+3. Any blockers or concerns?
+4. Progress toward hackathon deadline?
+
+### Before Major Changes
+1. Read relevant code thoroughly
+2. Understand dependencies
+3. Plan the change approach
+4. Consider risks and alternatives
+5. Document the plan
+6. Execute with testing
+
+### After Implementation
+1. Test thoroughly
+2. Update documentation
+3. Commit with clear message
+4. Update progress tracking
+5. Review against requirements
+
+## HACKATHON TIMELINE
+
+### Week 1 (Sep 29 - Oct 5): Research & Setup
+- Study Somnia documentation
+- Set up development environment
+- Deploy basic contracts to testnet
+- Test VRF and randomness
+
+### Week 2 (Oct 6 - Oct 12): Core Migration
+- Migrate all smart contracts
+- Update contract interactions
+- Basic AI agent migration
+- Frontend RPC updates
+
+### Week 3 (Oct 13 - Oct 19): Integration
+- Full AI agent integration
+- End-to-end testing
+- Gas optimization
+- Bug fixes
+
+### Week 4 (Oct 20 - Oct 26): Polish & Submission
+- UI/UX improvements
+- Documentation completion
+- Demo video creation
+- Final testing
+
+### Buffer (Oct 27 - Oct 28): Final Review
+- Last-minute fixes
+- Submission preparation
+- Final checks
+
+## RESOURCES
+
+### Somnia Official
+- Docs: https://docs.somnia.network
+- Faucet: https://testnet.somnia.network/
+- Telegram: https://t.me/+XHq0F0JXMyhmMzM0
+- X Profile: https://x.com/SomniaEco
+
+### Internal References
+- Original README: /README.md
+- Contract source: /src/*.sol
+- Frontend: /frontend/src
+- Tests: /test/*.sol
+
+## REMEMBER
+🎯 **Goal**: Win the Gaming Agents track by showcasing truly autonomous AI-powered gameplay
+🚀 **Deadline**: October 28, 2025
+💰 **Prize**: $2,500 (1st), $1,500 (2nd), $1,000 (3rd) + ecosystem support
+🎮 **Strategy**: Leverage existing polished game, focus on Somnia-specific AI enhancements
