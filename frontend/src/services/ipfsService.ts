@@ -56,8 +56,18 @@ export class IPFSService {
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(`Upload failed: ${errorData.error || response.statusText}`);
+        let errorData;
+        try {
+          errorData = await response.json();
+        } catch {
+          errorData = { error: response.statusText };
+        }
+
+        console.error('IPFS Upload Error Response:', errorData);
+        const errorMsg = errorData.error || response.statusText;
+        const errorHint = errorData.hint || '';
+        const errorDetails = errorData.details || '';
+        throw new Error(`Upload failed: ${errorMsg}${errorHint ? ` (${errorHint})` : ''}${errorDetails ? `\nDetails: ${errorDetails}` : ''}`);
       }
 
       const result = await response.json();
