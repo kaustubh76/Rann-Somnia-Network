@@ -1,12 +1,38 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createPublicClient, http } from 'viem';
-import { Chain } from 'viem';
-import { anvil, flowTestnet, flowMainnet } from 'viem/chains';
+import { Chain, defineChain } from 'viem';
+import { anvil } from 'viem/chains';
+
+// Define Somnia Testnet
+const somniaTestnet = defineChain({
+  id: 50312,
+  name: 'Somnia Testnet',
+  network: 'somnia-testnet',
+  nativeCurrency: {
+    decimals: 18,
+    name: 'Somnia',
+    symbol: 'STT',
+  },
+  rpcUrls: {
+    default: {
+      http: ['https://dream-rpc.somnia.network/'],
+    },
+    public: {
+      http: ['https://dream-rpc.somnia.network/'],
+    },
+  },
+  blockExplorers: {
+    default: {
+      name: 'Somnia Explorer',
+      url: 'https://shannon-explorer.somnia.network/'
+    },
+  },
+  testnet: true,
+})
 
 // Define supported chains
 const SUPPORTED_CHAINS: Record<number, Chain> = {
-  [flowTestnet.id]: flowTestnet, // Chain ID 545
-  [flowMainnet.id]: flowMainnet, // Chain ID 747
+  [somniaTestnet.id]: somniaTestnet, // Chain ID 50312
   [anvil.id]: anvil, // Chain ID 31337
 };
 
@@ -21,8 +47,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Default to chain 545 (Flow testnet) if no chainId provided (for backward compatibility)
-    const targetChainId = chainId || 545;
+    // Default to chain 50312 (Somnia testnet) if no chainId provided
+    const targetChainId = chainId || 50312;
 
     // Get the chain configuration
     const chain = SUPPORTED_CHAINS[targetChainId];

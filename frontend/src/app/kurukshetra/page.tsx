@@ -332,6 +332,7 @@ const EnhancedArenaCard = ({
                   WebkitBackdropFilter: 'blur(10px)'
                 } }
               >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={ details.yodhaOneDetails?.image || '/lazered.png' }
                   alt={ details.yodhaOneDetails?.name || 'Yodha One' }
@@ -390,6 +391,7 @@ const EnhancedArenaCard = ({
                   WebkitBackdropFilter: 'blur(10px)'
                 } }
               >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={ details.yodhaTwoDetails?.image || '/lazered.png' }
                   alt={ details.yodhaTwoDetails?.name || 'Yodha Two' }
@@ -539,11 +541,11 @@ export default function KurukshetraPage() {
 
       // Fetch from contract
       const moves = await readContract(rainbowKitConfig, {
-        address: chainsToTSender[545].yodhaNFT as `0x${string}`,
+        address: chainsToTSender[50312].yodhaNFT as `0x${string}`,
         abi: yodhaNFTAbi,
         functionName: 'getMoves',
         args: [tokenId],
-        chainId: 545,
+        chainId: 50312,
       });
 
       const movesData = moves as { strike?: string; taunt?: string; dodge?: string; special?: string; recover?: string };
@@ -678,26 +680,26 @@ export default function KurukshetraPage() {
       const { createWalletClient, http } = await import('viem');
       const { defineChain } = await import('viem');
       
-      const flowTestnet = defineChain({
-        id: 545,
-        name: 'Flow Testnet',
-        network: 'flow-testnet',
+      const somniaTestnet = defineChain({
+        id: 50312,
+        name: 'Somnia Testnet',
+        network: 'somnia-testnet',
         nativeCurrency: {
           decimals: 18,
-          name: 'Flow',
-          symbol: 'FLOW',
+          name: 'Somnia',
+          symbol: 'STT',
         },
         rpcUrls: {
           default: {
-            http: ['https://testnet.evm.nodes.onflow.org'],
+            http: ['https://dream-rpc.somnia.network/'],
           },
         },
       });
 
       const gameMasterWalletClient = createWalletClient({
         account: gameStandardAccount,
-        chain: flowTestnet,
-        transport: http('https://testnet.evm.nodes.onflow.org'),
+        chain: somniaTestnet,
+        transport: http('https://dream-rpc.somnia.network/'),
       });
 
       // Call the battle function using Game Master's wallet client
@@ -713,8 +715,8 @@ export default function KurukshetraPage() {
       // Wait for confirmation
       const { createPublicClient } = await import('viem');
       const publicClient = createPublicClient({
-        chain: flowTestnet,
-        transport: http('https://testnet.evm.nodes.onflow.org'),
+        chain: somniaTestnet,
+        transport: http('https://dream-rpc.somnia.network/'),
       });
 
       const receipt = await publicClient.waitForTransactionReceipt({
@@ -915,6 +917,7 @@ export default function KurukshetraPage() {
         }
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [arenasWithDetails, selectedArena?.address, activeRank, convertArenaWithDetailsToArena]);
 
   // Get arenas for the active rank
@@ -1046,26 +1049,26 @@ export default function KurukshetraPage() {
       const { createWalletClient, http } = await import('viem');
       const { defineChain } = await import('viem');
       
-      const flowTestnet = defineChain({
-        id: 545,
-        name: 'Flow Testnet',
-        network: 'flow-testnet',
+      const somniaTestnet = defineChain({
+        id: 50312,
+        name: 'Somnia Testnet',
+        network: 'somnia-testnet',
         nativeCurrency: {
           decimals: 18,
-          name: 'Flow',
-          symbol: 'FLOW',
+          name: 'Somnia',
+          symbol: 'STT',
         },
         rpcUrls: {
           default: {
-            http: ['https://testnet.evm.nodes.onflow.org'],
+            http: ['https://dream-rpc.somnia.network/'],
           },
         },
       });
 
       const gameMasterWalletClient = createWalletClient({
         account: gameStandardAccount,
-        chain: flowTestnet,
-        transport: http('https://testnet.evm.nodes.onflow.org'),
+        chain: somniaTestnet,
+        transport: http('https://dream-rpc.somnia.network/'),
       });
 
       console.log(`Using Game Master account: ${gameStandardAccount.address}`);
@@ -1083,8 +1086,8 @@ export default function KurukshetraPage() {
       // Wait for confirmation
       const { createPublicClient } = await import('viem');
       const publicClient = createPublicClient({
-        chain: flowTestnet,
-        transport: http('https://testnet.evm.nodes.onflow.org'),
+        chain: somniaTestnet,
+        transport: http('https://dream-rpc.somnia.network/'),
       });
 
       const receipt = await publicClient.waitForTransactionReceipt({
@@ -1174,7 +1177,7 @@ export default function KurukshetraPage() {
       console.error('Failed to start game:', error);
       // Handle error - maybe show a toast notification
     }
-  }, [selectedArena, refetch]); // Add refetch to dependency array
+  }, [selectedArena, refetch, arenasWithDetails, convertArenaWithDetailsToArena]);
 
   const handleBet = async (yodha: 'ONE' | 'TWO') => {
     if (!betAmount || !selectedArena || !address) return;
@@ -1214,7 +1217,7 @@ export default function KurukshetraPage() {
         // Wait for approval confirmation
         await waitForTransactionReceipt(rainbowKitConfig, {
           hash: approvalHash as `0x${string}`,
-          chainId: 545,
+          chainId: 50312,
         });
 
         console.log('RANN token approval confirmed!');
@@ -1235,7 +1238,7 @@ export default function KurukshetraPage() {
       // Wait for confirmation
       await waitForTransactionReceipt(rainbowKitConfig, {
         hash: transactionHash as `0x${string}`,
-        chainId: 545,
+        chainId: 50312,
       });
 
       console.log('Bet confirmed!');
@@ -1283,7 +1286,7 @@ export default function KurukshetraPage() {
         // Wait for approval confirmation
         await waitForTransactionReceipt(rainbowKitConfig, {
           hash: approvalHash as `0x${string}`,
-          chainId: 545,
+          chainId: 50312,
         });
 
         console.log('RANN token approval confirmed!');
@@ -1303,7 +1306,7 @@ export default function KurukshetraPage() {
       // Wait for confirmation
       await waitForTransactionReceipt(rainbowKitConfig, {
         hash: transactionHash as `0x${string}`,
-        chainId: 545,
+        chainId: 50312,
       });
 
       console.log('Influence confirmed!');
@@ -1349,7 +1352,7 @@ export default function KurukshetraPage() {
         // Wait for approval confirmation
         await waitForTransactionReceipt(rainbowKitConfig, {
           hash: approvalHash as `0x${string}`,
-          chainId: 545,
+          chainId: 50312,
         });
 
         console.log('RANN token approval confirmed!');
@@ -1369,7 +1372,7 @@ export default function KurukshetraPage() {
       // Wait for confirmation
       await waitForTransactionReceipt(rainbowKitConfig, {
         hash: transactionHash as `0x${string}`,
-        chainId: 545,
+        chainId: 50312,
       });
 
       console.log('Defluence confirmed!');
@@ -1405,7 +1408,7 @@ export default function KurukshetraPage() {
       // Wait for transaction confirmation
       const receipt = await waitForTransactionReceipt(rainbowKitConfig, {
         hash: transactionHash as `0x${string}`,
-        chainId: 545,
+        chainId: 50312,
       });
 
       console.log('Transaction confirmed:', receipt);
@@ -1731,7 +1734,7 @@ export default function KurukshetraPage() {
       console.error('Failed to generate next round moves:', error);
       // Continue anyway - don't block the automation
     }
-  }, [selectedArena, address]);
+  }, [selectedArena, address, executeBattleMoves]);
 
   // Command polling for backend automation - checks for startGame and nextRound commands
   useEffect(() => {
@@ -2681,6 +2684,7 @@ const ArenaModal = ({
                       WebkitBackdropFilter: 'blur(10px)'
                     } }
                   >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={ arena.yodhaOne.image }
                       alt={ arena.yodhaOne.name }
@@ -2956,6 +2960,7 @@ const ArenaModal = ({
                       WebkitBackdropFilter: 'blur(10px)'
                     } }
                   >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={ arena.yodhaTwo.image }
                       alt={ arena.yodhaTwo.name }
