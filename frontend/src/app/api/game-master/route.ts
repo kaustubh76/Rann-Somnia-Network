@@ -1,10 +1,34 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createWalletClient, http, createPublicClient } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { flowPreviewnet } from 'viem/chains';
+import { defineChain } from 'viem';
 
 // Import the contract ABI
 import { KurukshetraAbi } from '../../../constants';
+
+// Define Somnia Testnet
+const somniaTestnet = defineChain({
+  id: 50312,
+  name: 'Somnia Testnet',
+  network: 'somnia-testnet',
+  nativeCurrency: {
+    decimals: 18,
+    name: 'Somnia',
+    symbol: 'STT',
+  },
+  rpcUrls: {
+    default: {
+      http: ['https://dream-rpc.somnia.network'],
+    },
+    public: {
+      http: ['https://dream-rpc.somnia.network'],
+    },
+  },
+  blockExplorers: {
+    default: { name: 'Explorer', url: 'https://shannon-explorer.somnia.network' },
+  },
+  testnet: true,
+});
 
 // Game Master's private key from environment
 const GAME_MASTER_PRIVATE_KEY = process.env.NEXT_PUBLIC_GAME_MASTER_PRIVATE_KEY as `0x${string}`;
@@ -19,13 +43,13 @@ const gameMasterAccount = privateKeyToAccount(GAME_MASTER_PRIVATE_KEY);
 // Create wallet client for transactions
 const walletClient = createWalletClient({
   account: gameMasterAccount,
-  chain: flowPreviewnet,
+  chain: somniaTestnet,
   transport: http()
 });
 
 // Create public client for reading contract state
 const publicClient = createPublicClient({
-  chain: flowPreviewnet,
+  chain: somniaTestnet,
   transport: http()
 });
 

@@ -24,13 +24,14 @@ interface ContractsConfig {
 
 
 export const chainsToTSender: ContractsConfig = {
-    // Production/Testnet
-    545: {
-        rannToken: "0x7465365aEeE1bD38ce6d80EaeDc530fCDEF691dC",
-        yodhaNFT: "0x96A00495635e6d4691268d6f8EA9e673a513CAC7",
-        Bazaar: "0x5a4A13709F9Dad9ddE4fF229d8393364eE264b46",
-        Gurukul: "0x81428A5620423d5F51eB60c9614dfB20001799e6",
-        KurukshetraFactory: "0xBc6312ff604e18905229c24E716Ab018995796BE"
+    // Somnia Testnet - COMPLETE DEPLOYMENT (October 18, 2025)
+    // All contracts successfully deployed including optimized Kurukshetra
+    50312: {
+        rannToken: "0x4bDc5DE7E1e01686172c68E1ACf5Fcd7413706c1",
+        yodhaNFT: "0xd5D942cc550DC4f7885B5dc873ADB839Bfc203bF",
+        Bazaar: "0x828A4f80312F62D4BbAbCD9438Dc3B6fD1d69A34",
+        Gurukul: "0x85Dd27a056dfF64B9d8fA6cf541c24F48049Afac",
+        KurukshetraFactory: "0x61ED078E7ec87F3b0a738Db9bF7E67F8E35a3fbC" // FactoryV2 with 5 initialized arenas
     }
 }
 
