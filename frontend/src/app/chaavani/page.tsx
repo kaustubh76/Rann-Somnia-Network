@@ -354,7 +354,7 @@ const ChaavaniPage = memo(function ChaavaniPage() {
       console.log('Minting NFT with tokenURI:', tokenURI);
       
       writeContract({
-        address: chainsToTSender[545].yodhaNFT as `0x${string}`,
+        address: chainsToTSender[50312].yodhaNFT as `0x${string}`,
         abi: yodhaNFTAbi,
         functionName: 'mintNft',
         args: [tokenURI],
@@ -364,7 +364,25 @@ const ChaavaniPage = memo(function ChaavaniPage() {
       
     } catch (error) {
       console.error('Failed to upload Yodha NFT to IPFS:', error);
-      // TODO: Add user-friendly error message
+
+      // User-friendly error message
+      let errorMessage = 'Failed to create your Yodha NFT. ';
+
+      if (error instanceof Error) {
+        if (error.message.includes('IPFS') || error.message.includes('Upload')) {
+          errorMessage += 'There was an issue uploading your image to IPFS. Please check your internet connection and try again.';
+        } else if (error.message.includes('network') || error.message.includes('fetch')) {
+          errorMessage += 'Network error occurred. Please check your connection and try again.';
+        } else if (error.message.includes('rejected') || error.message.includes('denied')) {
+          errorMessage += 'Transaction was rejected. Please try again when ready.';
+        } else {
+          errorMessage += error.message;
+        }
+      } else {
+        errorMessage += 'An unexpected error occurred. Please try again or contact support.';
+      }
+
+      alert(errorMessage);
     } finally {
       setIsMinting(false);
     }
@@ -400,9 +418,54 @@ const ChaavaniPage = memo(function ChaavaniPage() {
   };
 
   const handlePromoteYodha = async (yodha: UserYodha) => {
-    // TODO: Implement actual promotion logic with smart contract
-    console.log(`Promoting ${yodha.name} from ${yodha.rank} to ${getNextRank(yodha.rank)}`);
-    setSelectedYodha(null);
+    if (!yodha) return;
+
+    try {
+      console.log(`Attempting to promote ${yodha.name} (Token ID: ${yodha.tokenId}) from ${yodha.rank} to ${getNextRank(yodha.rank)}`);
+
+      // Check if Yodha is eligible for promotion
+      if (!canPromote(yodha)) {
+        alert(`${yodha.name} doesn't have enough winnings for promotion yet. Required: ${getPromotionRequirement(yodha.rank)} STT, Current: ${yodha.totalWinnings} STT`);
+        return;
+      }
+
+      if (yodha.rank === 'platinum') {
+        alert(`${yodha.name} is already at the highest rank (Platinum)!`);
+        return;
+      }
+
+      // Call the smart contract to promote the NFT
+      console.log('Calling promoteNFT on smart contract...');
+      writeContract({
+        address: chainsToTSender[50312].yodhaNFT as `0x${string}`,
+        abi: yodhaNFTAbi,
+        functionName: 'promoteNFT',
+        args: [BigInt(yodha.tokenId)],
+      });
+
+      console.log('Promotion transaction initiated...');
+      alert(`Promotion transaction submitted for ${yodha.name}! Please wait for confirmation.`);
+
+    } catch (error) {
+      console.error('Failed to promote Yodha:', error);
+
+      let errorMessage = `Failed to promote ${yodha.name}. `;
+      if (error instanceof Error) {
+        if (error.message.includes('InsufficientWinningsForPromotion')) {
+          errorMessage += 'Your Yodha needs more battle winnings to qualify for promotion.';
+        } else if (error.message.includes('rejected') || error.message.includes('denied')) {
+          errorMessage += 'Transaction was rejected. Please try again when ready.';
+        } else {
+          errorMessage += error.message;
+        }
+      } else {
+        errorMessage += 'An unexpected error occurred.';
+      }
+
+      alert(errorMessage);
+    } finally {
+      setSelectedYodha(null);
+    }
   };
 
   // Handle Yodha activation using NEAR AI with wallet signature
@@ -484,7 +547,7 @@ const ChaavaniPage = memo(function ChaavaniPage() {
         console.log("Calling assignTraitsAndMoves on YodhaNFT contract...");
         
         writeContract({
-          address: chainsToTSender[545].yodhaNFT as `0x${string}`,
+          address: chainsToTSender[50312].yodhaNFT as `0x${string}`,
           abi: yodhaNFTAbi,
           functionName: 'assignTraitsAndMoves',
           args: [
@@ -563,23 +626,23 @@ const ChaavaniPage = memo(function ChaavaniPage() {
     const [useRegularImg, setUseRegularImg] = useState(false);
     const [gatewayIndex, setGatewayIndex] = useState(0);
 
-    // IPFS gateways to try in order
-    const ipfsGateways = [
-      'https://ipfs.io/ipfs/',
-      'https://gateway.pinata.cloud/ipfs/',
-      'https://cloudflare-ipfs.com/ipfs/',
-      'https://dweb.link/ipfs/'
-    ];
-
-    const getIpfsHash = (url: string) => {
-      if (url.includes('ipfs://')) {
-        return url.replace('ipfs://', '');
-      }
-      const match = url.match(/\/ipfs\/([^/?]+)/);
-      return match ? match[1] : null;
-    };
-
     const tryNextGateway = useCallback(() => {
+      // IPFS gateways to try in order
+      const ipfsGateways = [
+        'https://ipfs.io/ipfs/',
+        'https://gateway.pinata.cloud/ipfs/',
+        'https://cloudflare-ipfs.com/ipfs/',
+        'https://dweb.link/ipfs/'
+      ];
+
+      const getIpfsHash = (url: string) => {
+        if (url.includes('ipfs://')) {
+          return url.replace('ipfs://', '');
+        }
+        const match = url.match(/\/ipfs\/([^/?]+)/);
+        return match ? match[1] : null;
+      };
+
       const hash = getIpfsHash(src);
       if (hash && gatewayIndex < ipfsGateways.length - 1) {
         const nextIndex = gatewayIndex + 1;
@@ -591,7 +654,7 @@ const ChaavaniPage = memo(function ChaavaniPage() {
         return true;
       }
       return false;
-    }, [src, gatewayIndex, ipfsGateways]);
+    }, [src, gatewayIndex]);
 
     useEffect(() => {
       // Check if we have a cached working URL for this image
@@ -618,14 +681,14 @@ const ChaavaniPage = memo(function ChaavaniPage() {
         if (tryNextGateway()) {
           return;
         }
-        
+
         // All gateways failed, use fallback
         console.log(`🖼️ All IPFS gateways failed for: ${src}, falling back to lazered.png`);
         setImageSrc('/lazered.png');
         setHasError(true);
         setUseRegularImg(false); // Use Next.js Image for local fallback
       }
-    }, [imageSrc, hasError, tryNextGateway, src]);
+    }, [hasError, tryNextGateway, src]);
 
     const handleLoad = useCallback(() => {
       // Cache the successful URL for future use
@@ -637,7 +700,8 @@ const ChaavaniPage = memo(function ChaavaniPage() {
 
     if (useRegularImg) {
       return (
-        <img 
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
           src={imageSrc}
           alt={alt}
           className={className}
@@ -1068,7 +1132,7 @@ const ChaavaniPage = memo(function ChaavaniPage() {
                         className="text-xs text-blue-200 leading-relaxed"
                         style={{fontFamily: 'Press Start 2P, monospace'}}
                       >
-                        <u>FLOW</u>: Connect wallet through the connect wallet in the header
+                        <u>SOMNIA WALLET</u>: Connect wallet through the connect wallet in the header
                       </p>
                       <p 
                         className="text-xs text-blue-200 leading-relaxed"
@@ -1110,11 +1174,11 @@ const ChaavaniPage = memo(function ChaavaniPage() {
                       {!nearWalletConnected ? (
                         <>
                           <div className="mt-2 mb-3">
-                            <span 
+                            <span
                               className="text-xs text-blue-300"
                               style={{fontFamily: 'Press Start 2P, monospace'}}
                             >
-                              SEPARATE FROM FLOW WALLET
+                              SEPARATE FROM SOMNIA WALLET
                             </span>
                           </div>
                           <div className="space-y-2">
@@ -1360,9 +1424,10 @@ const ChaavaniPage = memo(function ChaavaniPage() {
                   <div className="border-2 border-dashed border-gray-600 p-4 text-center hover:border-yellow-600 transition-colors relative rounded-2xl">
                     {imagePreview ? (
                       <div className="space-y-2">
-                        <img 
-                          src={imagePreview} 
-                          alt="Preview" 
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={imagePreview}
+                          alt="Preview"
                           className="w-20 h-20 mx-auto rounded-2xl object-cover border-2 border-yellow-600"
                         />
                         <p 
@@ -1479,7 +1544,7 @@ const ChaavaniPage = memo(function ChaavaniPage() {
                     className="text-yellow-300 text-xs"
                     style={{fontFamily: 'Press Start 2P, monospace'}}
                   >
-                    CONTRACTS NOT DEPLOYED ON CHAIN {chainId}. PLEASE SWITCH TO FLOW TESTNET (CHAIN 545)
+                    CONTRACTS NOT DEPLOYED ON CHAIN {chainId}. PLEASE SWITCH TO SOMNIA TESTNET (CHAIN 50312)
                   </p>
                 </div>
               )}
@@ -1747,11 +1812,11 @@ const ChaavaniPage = memo(function ChaavaniPage() {
                                   ⚠️ WALLET NOT CONNECTED
                                 </p>
                                 <div className="mt-2 mb-3">
-                                  <span 
+                                  <span
                                     className="text-xs text-blue-300"
                                     style={{fontFamily: 'Press Start 2P, monospace'}}
                                   >
-                                    SEPARATE FROM FLOW WALLET
+                                    SEPARATE FROM SOMNIA WALLET
                                   </span>
                                 </div>
                                 <div className="space-y-2">
@@ -1950,6 +2015,7 @@ const ChaavaniPage = memo(function ChaavaniPage() {
                   aspect={1} // Force 1:1 aspect ratio
                   className="max-w-full max-h-96"
                 >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     ref={imgRef}
                     src={cropImageSrc}
