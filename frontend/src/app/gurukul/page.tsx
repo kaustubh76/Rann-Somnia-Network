@@ -451,7 +451,7 @@ export default function GurukulPage() {
                     abi: yodhaNFTAbi,
                     functionName: 'tokenURI',
                     args: [tokenId.toString()],
-                    chainId: chainId || 545
+                    chainId: chainId || 50312
                   })
                 }).then(async res => {
                   const data = await res.json();
@@ -470,7 +470,7 @@ export default function GurukulPage() {
                     abi: yodhaNFTAbi,
                     functionName: 'getTraits',
                     args: [tokenId.toString()],
-                    chainId: chainId || 545
+                    chainId: chainId || 50312
                   })
                 }).then(async res => {
                   const data = await res.json();
@@ -489,7 +489,7 @@ export default function GurukulPage() {
                     abi: yodhaNFTAbi,
                     functionName: 'getRanking',
                     args: [tokenId.toString()],
-                    chainId: chainId || 545
+                    chainId: chainId || 50312
                   })
                 }).then(async res => {
                   const data = await res.json();
@@ -508,7 +508,7 @@ export default function GurukulPage() {
                     abi: yodhaNFTAbi,
                     functionName: 'getWinnings',
                     args: [tokenId.toString()],
-                    chainId: chainId || 545
+                    chainId: chainId || 50312
                   })
                 }).then(async res => {
                   const data = await res.json();
@@ -1398,11 +1398,11 @@ export default function GurukulPage() {
                         DUAL WALLET SETUP
                       </span>
                     </div>
-                    <p 
+                    <p
                       className="text-xs text-blue-200 leading-relaxed"
                       style={{fontFamily: 'Press Start 2P, monospace'}}
                     >
-                      <u>FLOW</u>: Connect wallet through the connect wallet in the header
+                      <u>SOMNIA WALLET</u>: Connect wallet through the connect wallet in the header
                     </p>
                     <p 
                       className="text-xs text-blue-200 leading-relaxed"
@@ -1453,11 +1453,11 @@ export default function GurukulPage() {
                       CONNECT NEAR WALLET FOR AI-POWERED TRAIT ANALYSIS
                     </p>
                     <div className="mb-2">
-                      <span 
+                      <span
                         className="text-xs text-blue-300"
                         style={{fontFamily: 'Press Start 2P, monospace'}}
                       >
-                        SEPARATE FROM FLOW WALLET
+                        SEPARATE FROM SOMNIA WALLET
                       </span>
                     </div>
                     <button
