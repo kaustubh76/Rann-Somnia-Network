@@ -31,7 +31,6 @@ contract DeployRann is Script {
         s_rannToken = new RannToken();
         s_yodhaNFT = new YodhaNFT(s_dao, config.gameMasterPublicKey);
         s_gurukul = new Gurukul(
-            config.cadenceArch,
             s_dao,
             address(s_yodhaNFT),
             config.initialNumberOfQuestions,
@@ -46,7 +45,6 @@ contract DeployRann is Script {
             config.costToDefluence,
             address(s_rannToken),
             config.gameMasterPublicKey,
-            config.cadenceArch,
             address(s_yodhaNFT),
             config.betAmount
         );
