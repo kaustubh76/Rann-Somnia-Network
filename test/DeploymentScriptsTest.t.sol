@@ -18,9 +18,8 @@ contract DeploymentScriptsTest is Test, IERC721Receiver {
     HelperConfig helperConfig;
 
     // Test constants - these should match the actual values in HelperConfig
-    address constant GAME_MASTER_PUBLIC_KEY = address(0x123); // Use a valid address for testing
+    address constant GAME_MASTER_PUBLIC_KEY = 0x5c6E63E3681D4EB7dEeaA0B4e6C552C636d28263; // Actual game master public key from HelperConfig
     uint256 constant INITIAL_NUMBER_OF_QUESTIONS = 5;
-    address constant CADENCE_ARCH = 0x0000000000000000000000010000000000000001;
     uint256 constant COST_TO_INFLUENCE = 0.00001 ether;
     uint256 constant COST_TO_DEFLUENCE = 0.0001 ether;
     uint256 constant BET_AMOUNT = 0.001 ether;
@@ -54,28 +53,26 @@ contract DeploymentScriptsTest is Test, IERC721Receiver {
 
     function testHelperConfigConstants() public {
         // Set a supported chain ID first
-        vm.chainId(747);
+        vm.chainId(50312);
 
         helperConfig = new HelperConfig();
 
         assertEq(helperConfig.GAME_MASTER_PUBLIC_KEY(), GAME_MASTER_PUBLIC_KEY);
         assertEq(helperConfig.INITIAL_NUMBER_OF_QUESTIONS(), INITIAL_NUMBER_OF_QUESTIONS);
-        assertEq(helperConfig.CADENCE_ARCH(), CADENCE_ARCH);
         assertEq(helperConfig.COST_TO_INFLUENCE(), COST_TO_INFLUENCE);
         assertEq(helperConfig.COST_TO_DEFLUENCE(), COST_TO_DEFLUENCE);
         assertEq(helperConfig.BET_AMOUNT(), BET_AMOUNT);
         assertEq(helperConfig.INITIAL_IPFS_CID(), INITIAL_IPFS_CID);
     }
 
-    function testHelperConfigFlowTestnetConfiguration() public {
-        // Set chain ID to Flow Testnet
-        vm.chainId(747);
+    function testHelperConfigSomniaTestnetConfiguration() public {
+        // Set chain ID to Somnia Testnet
+        vm.chainId(50312);
 
         helperConfig = new HelperConfig();
         HelperConfig.NetworkConfig memory config = helperConfig.getConfig();
 
         assertEq(config.gameMasterPublicKey, GAME_MASTER_PUBLIC_KEY);
-        assertEq(config.cadenceArch, CADENCE_ARCH);
         assertEq(config.initialNumberOfQuestions, INITIAL_NUMBER_OF_QUESTIONS);
         assertEq(config.costToInfluence, COST_TO_INFLUENCE);
         assertEq(config.costToDefluence, COST_TO_DEFLUENCE);
@@ -89,15 +86,14 @@ contract DeploymentScriptsTest is Test, IERC721Receiver {
         }
     }
 
-    function testHelperConfigFlowMainnetConfiguration() public {
-        // Set chain ID to Flow Mainnet
-        vm.chainId(545);
+    function testHelperConfigSomniaConfiguration() public {
+        // Set chain ID to Somnia Network
+        vm.chainId(50312);
 
         helperConfig = new HelperConfig();
         HelperConfig.NetworkConfig memory config = helperConfig.getConfig();
 
         assertEq(config.gameMasterPublicKey, GAME_MASTER_PUBLIC_KEY);
-        assertEq(config.cadenceArch, CADENCE_ARCH);
         assertEq(config.initialNumberOfQuestions, INITIAL_NUMBER_OF_QUESTIONS);
         assertEq(config.costToInfluence, COST_TO_INFLUENCE);
         assertEq(config.costToDefluence, COST_TO_DEFLUENCE);
@@ -131,9 +127,9 @@ contract DeploymentScriptsTest is Test, IERC721Receiver {
     // DeployRann Tests        //
     ////////////////////////////
 
-    function testDeployRannOnFlowTestnet() public {
-        // Set chain ID to Flow Testnet
-        vm.chainId(747);
+    function testDeployRannOnSomniaTestnet() public {
+        // Set chain ID to Somnia Testnet
+        vm.chainId(50312);
 
         // Deploy all contracts
         deployer.run();
@@ -147,9 +143,9 @@ contract DeploymentScriptsTest is Test, IERC721Receiver {
         assertTrue(address(deployer.s_helperConfig()) != address(0), "HelperConfig should be deployed");
     }
 
-    function testDeployRannOnFlowMainnet() public {
-        // Set chain ID to Flow Mainnet
-        vm.chainId(545);
+    function testDeployRannOnSomnia() public {
+        // Set chain ID to Somnia Network
+        vm.chainId(50312);
 
         // Deploy all contracts
         deployer.run();
@@ -164,8 +160,8 @@ contract DeploymentScriptsTest is Test, IERC721Receiver {
     }
 
     function testDeployRannContractInteractions() public {
-        // Set chain ID to Flow Testnet
-        vm.chainId(747);
+        // Set chain ID to Somnia Testnet
+        vm.chainId(50312);
 
         // Deploy all contracts
         deployer.run();
@@ -196,12 +192,12 @@ contract DeploymentScriptsTest is Test, IERC721Receiver {
             address(rannToken),
             "Factory should have correct RannToken address"
         );
-        assertEq(kurukshetraFactory.getCadenceArch(), CADENCE_ARCH, "Factory should have correct Cadence Arch address");
+        // VRF removed - factory no longer stores cadenceArch reference
     }
 
     function testDeployRannKurukshetraFactoryInitialArenas() public {
-        // Set chain ID to Flow Testnet
-        vm.chainId(747);
+        // Set chain ID to Somnia Testnet
+        vm.chainId(50312);
 
         // Deploy all contracts
         deployer.run();
@@ -221,8 +217,8 @@ contract DeploymentScriptsTest is Test, IERC721Receiver {
     }
 
     function testDeployRannWithHelperConfigIntegration() public {
-        // Set chain ID to Flow Testnet
-        vm.chainId(747);
+        // Set chain ID to Somnia Testnet
+        vm.chainId(50312);
 
         // Deploy all contracts
         deployer.run();
@@ -235,7 +231,7 @@ contract DeploymentScriptsTest is Test, IERC721Receiver {
         KurukshetraFactory kurukshetraFactory = deployer.s_kurukshetraFactory();
 
         // Test that the factory was configured with the right parameters from HelperConfig
-        assertEq(kurukshetraFactory.getCadenceArch(), config.cadenceArch);
+        // VRF removed - factory no longer stores cadenceArch reference
 
         // We can't directly test the cost parameters as they're not exposed as public getters
         // But we can verify the contracts were deployed successfully with those parameters
@@ -247,8 +243,8 @@ contract DeploymentScriptsTest is Test, IERC721Receiver {
     ////////////////////////////
 
     function testFullDeploymentIntegration() public {
-        // Set chain ID to Flow Testnet
-        vm.chainId(747);
+        // Set chain ID to Somnia Testnet
+        vm.chainId(50312);
 
         // Deploy all contracts
         deployer.run();
@@ -263,7 +259,7 @@ contract DeploymentScriptsTest is Test, IERC721Receiver {
         // Test RannToken
         assertEq(rannToken.totalSupply(), 0, "RannToken should start with zero supply");
         // Test that the token name and symbol are correct
-        assertEq(rannToken.name(), "RannToken");
+        assertEq(rannToken.name(), "Rann Token");
         assertEq(rannToken.symbol(), "RANN");
 
         // Test YodhaNFT minting (should work)
@@ -280,14 +276,14 @@ contract DeploymentScriptsTest is Test, IERC721Receiver {
     }
 
     function testDeploymentOnDifferentNetworks() public {
-        // Test Flow Testnet deployment
-        vm.chainId(747);
+        // Test Somnia Testnet deployment
+        vm.chainId(50312);
         DeployRann testnetDeployer = new DeployRann();
         testnetDeployer.run();
         assertTrue(address(testnetDeployer.s_rannToken()) != address(0), "Testnet deployment should succeed");
 
-        // Test Flow Mainnet deployment
-        vm.chainId(545);
+        // Test Somnia Network deployment
+        vm.chainId(50312);
         DeployRann mainnetDeployer = new DeployRann();
         mainnetDeployer.run();
         assertTrue(address(mainnetDeployer.s_rannToken()) != address(0), "Mainnet deployment should succeed");
@@ -307,8 +303,8 @@ contract DeploymentScriptsTest is Test, IERC721Receiver {
     ////////////////////////////
 
     function testMultipleDeployments() public {
-        // Set chain ID to Flow Testnet
-        vm.chainId(747);
+        // Set chain ID to Somnia Testnet
+        vm.chainId(50312);
 
         // Deploy first set of contracts
         DeployRann deployer1 = new DeployRann();
@@ -331,7 +327,7 @@ contract DeploymentScriptsTest is Test, IERC721Receiver {
 
     function testHelperConfigStateConsistency() public {
         // Test that helper config maintains consistent state across calls
-        vm.chainId(747);
+        vm.chainId(50312);
 
         helperConfig = new HelperConfig();
 
@@ -340,7 +336,6 @@ contract DeploymentScriptsTest is Test, IERC721Receiver {
 
         // Verify configs are identical
         assertEq(config1.gameMasterPublicKey, config2.gameMasterPublicKey);
-        assertEq(config1.cadenceArch, config2.cadenceArch);
         assertEq(config1.initialNumberOfQuestions, config2.initialNumberOfQuestions);
         assertEq(config1.costToInfluence, config2.costToInfluence);
         assertEq(config1.costToDefluence, config2.costToDefluence);

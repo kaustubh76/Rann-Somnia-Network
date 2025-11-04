@@ -22,7 +22,6 @@ contract KurukshetraFactoryTest is Test, IERC721Receiver {
     uint256 constant COST_TO_DEFLUENCE = 0.0001 ether;
     uint256 constant BET_AMOUNT = 0.001 ether;
     address constant NEAR_AI_PUBLIC_KEY = address(0x123);
-    address constant CADENCE_ARCH = 0x0000000000000000000000010000000000000001;
     address constant DAO = address(0x456);
     address constant USER = address(0x789);
 
@@ -50,7 +49,6 @@ contract KurukshetraFactoryTest is Test, IERC721Receiver {
             COST_TO_DEFLUENCE,
             address(rannToken),
             NEAR_AI_PUBLIC_KEY,
-            CADENCE_ARCH,
             address(yodhaNFT),
             BET_AMOUNT
         );
@@ -78,7 +76,7 @@ contract KurukshetraFactoryTest is Test, IERC721Receiver {
 
     function testConstructorSetsCorrectAddresses() public view {
         assertEq(kurukshetraFactory.getRannTokenAddress(), address(rannToken));
-        assertEq(kurukshetraFactory.getCadenceArch(), CADENCE_ARCH);
+        // VRF removed - factory no longer stores cadenceArch
         assertEq(kurukshetraFactory.getYodhaNFTCollection(), address(yodhaNFT));
     }
 
@@ -89,7 +87,6 @@ contract KurukshetraFactoryTest is Test, IERC721Receiver {
             COST_TO_DEFLUENCE,
             address(0),
             NEAR_AI_PUBLIC_KEY,
-            CADENCE_ARCH,
             address(yodhaNFT),
             BET_AMOUNT
         );
@@ -102,24 +99,12 @@ contract KurukshetraFactoryTest is Test, IERC721Receiver {
             COST_TO_DEFLUENCE,
             address(rannToken),
             address(0),
-            CADENCE_ARCH,
             address(yodhaNFT),
             BET_AMOUNT
         );
     }
 
-    function testConstructorRevertsWithInvalidCadenceArch() public {
-        vm.expectRevert(KurukshetraFactory.KurukshetraFactory__InvalidAddress.selector);
-        new KurukshetraFactory(
-            COST_TO_INFLUENCE,
-            COST_TO_DEFLUENCE,
-            address(rannToken),
-            NEAR_AI_PUBLIC_KEY,
-            address(0),
-            address(yodhaNFT),
-            BET_AMOUNT
-        );
-    }
+    // VRF removed - no longer testing cadenceArch validation
 
     function testConstructorRevertsWithInvalidYodhaNFTCollection() public {
         vm.expectRevert(KurukshetraFactory.KurukshetraFactory__InvalidAddress.selector);
@@ -128,7 +113,6 @@ contract KurukshetraFactoryTest is Test, IERC721Receiver {
             COST_TO_DEFLUENCE,
             address(rannToken),
             NEAR_AI_PUBLIC_KEY,
-            CADENCE_ARCH,
             address(0),
             BET_AMOUNT
         );
@@ -141,7 +125,6 @@ contract KurukshetraFactoryTest is Test, IERC721Receiver {
             COST_TO_DEFLUENCE,
             address(rannToken),
             NEAR_AI_PUBLIC_KEY,
-            CADENCE_ARCH,
             address(yodhaNFT),
             0
         );
@@ -150,14 +133,14 @@ contract KurukshetraFactoryTest is Test, IERC721Receiver {
     function testConstructorRevertsWithZeroCostToInfluence() public {
         vm.expectRevert(KurukshetraFactory.KurukshetraFactory__InvalidCostToInfluence.selector);
         new KurukshetraFactory(
-            0, COST_TO_DEFLUENCE, address(rannToken), NEAR_AI_PUBLIC_KEY, CADENCE_ARCH, address(yodhaNFT), BET_AMOUNT
+            0, COST_TO_DEFLUENCE, address(rannToken), NEAR_AI_PUBLIC_KEY, address(yodhaNFT), BET_AMOUNT
         );
     }
 
     function testConstructorRevertsWithZeroCostToDefluence() public {
         vm.expectRevert(KurukshetraFactory.KurukshetraFactory__InvalidCostToDefluence.selector);
         new KurukshetraFactory(
-            COST_TO_INFLUENCE, 0, address(rannToken), NEAR_AI_PUBLIC_KEY, CADENCE_ARCH, address(yodhaNFT), BET_AMOUNT
+            COST_TO_INFLUENCE, 0, address(rannToken), NEAR_AI_PUBLIC_KEY, address(yodhaNFT), BET_AMOUNT
         );
     }
 
@@ -292,9 +275,7 @@ contract KurukshetraFactoryTest is Test, IERC721Receiver {
         assertEq(kurukshetraFactory.getRannTokenAddress(), address(rannToken));
     }
 
-    function testGetCadenceArch() public view {
-        assertEq(kurukshetraFactory.getCadenceArch(), CADENCE_ARCH);
-    }
+    // VRF removed - no longer testing getCadenceArch()
 
     function testGetYodhaNFTCollection() public view {
         assertEq(kurukshetraFactory.getYodhaNFTCollection(), address(yodhaNFT));

@@ -35,7 +35,7 @@ contract RannTokenTest is Test {
     ////////////////////////////
 
     function testConstructorSetsCorrectNameAndSymbol() public view {
-        assertEq(rannToken.name(), "RannToken");
+        assertEq(rannToken.name(), "Rann Token");
         assertEq(rannToken.symbol(), "RANN");
     }
 
