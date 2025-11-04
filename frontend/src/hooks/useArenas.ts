@@ -134,6 +134,7 @@ export const useArenas = (): UseArenasReturn => {
 
   useEffect(() => {
     fetchArenas();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return {
@@ -181,6 +182,7 @@ export const useArenasForRanking = (ranking: RankCategory): {
 
   useEffect(() => {
     fetchArenasForRanking();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ranking]);
 
   return {

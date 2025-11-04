@@ -160,7 +160,7 @@ const rankingToString = (ranking: number): 'unranked' | 'bronze' | 'silver' | 'g
   }
 };
 
-export const useUserNFTs = (isActive: boolean = false, chainId: number = 545) => {
+export const useUserNFTs = (isActive: boolean = false, chainId: number = 50312) => {
   const { address: connectedAddress } = useAccount();
 
   const [userNFTs, setUserNFTs] = useState<UserYodha[]>([]);
@@ -466,6 +466,7 @@ export const useUserNFTs = (isActive: boolean = false, chainId: number = 545) =>
         clearTimeout(timeoutRef.current);
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userTokenIds, tokenIdsLoading, tokenIdsError, hasParamsChanged]);
 
   return {
