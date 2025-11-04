@@ -83,7 +83,8 @@ contract Gurukul {
 
     IYodhaNFT private immutable i_yodhaNFT;
     address private immutable i_nearAiPublicKey;
-    address private immutable i_cadenceArch;
+    // NOTE: VRF removed - using fast pseudo-random for gaming. Can be upgraded to Chainlink VRF in future.
+    uint256 private s_randomNonce; // Nonce for pseudo-random number generation
     address private immutable i_dao;
     string private s_ipfsCID;
     uint256 private s_numberOfQuestions;
@@ -94,7 +95,6 @@ contract Gurukul {
     mapping(uint256 => address) private s_tokenIdToOwner;
 
     /**
-     * @param _cadenceArch The address of the Cadence Arch contract
      * @param _dao The address of the DAO contract
      * @param _yodhaNFT The address of the Yodha NFT contract
      * @param _initialNumberOfQuestions The initial number of questions
@@ -102,7 +102,6 @@ contract Gurukul {
      * @param _ipfsCID The IPFS address for storing question metadata
      */
     constructor(
-        address _cadenceArch,
         address _dao,
         address _yodhaNFT,
         uint256 _initialNumberOfQuestions,
@@ -110,8 +109,7 @@ contract Gurukul {
         uint256[] memory _initalQuestionsToOptions,
         string memory _ipfsCID
     ) {
-        // Set the address of the Cadence Arch contract
-        if (_cadenceArch == address(0)) revert Gurukul__NotValidAddress();
+        // Validation
         if (_dao == address(0)) revert Gurukul__NotValidAddress();
         if (_yodhaNFT == address(0)) revert Gurukul__NotValidAddress();
         if (_initialNumberOfQuestions < NUMBER_OF_QUESTIONS_PER_SESSION) {
@@ -129,12 +127,12 @@ contract Gurukul {
         if (_nearAiPublicKey == address(0)) revert Gurukul__NotValidAddress();
 
         i_nearAiPublicKey = _nearAiPublicKey;
-        i_cadenceArch = _cadenceArch;
         i_dao = _dao;
         i_yodhaNFT = IYodhaNFT(_yodhaNFT);
         s_numberOfQuestions = _initialNumberOfQuestions;
         s_questionToOptions = _initalQuestionsToOptions;
         s_ipfsCID = _ipfsCID;
+        s_randomNonce = 0; // Initialize random nonce
     }
 
     event YodhaEnteredGurukul(address indexed player, uint256 indexed tokenId, uint256[] selectedQuestions);
@@ -155,7 +153,7 @@ contract Gurukul {
         s_tokenIdToOwner[_tokenId] = msg.sender;
         uint256[] memory alreadySelectedQuestions = new uint256[](NUMBER_OF_QUESTIONS_PER_SESSION);
         for (uint8 i = 0; i < NUMBER_OF_QUESTIONS_PER_SESSION; i++) {
-            uint256 randNumber = uint256(_revertibleRandom()) % s_numberOfQuestions;
+            uint256 randNumber = uint256(_pseudoRandom()) % s_numberOfQuestions;
             if (i != 0) {
                 for (uint8 j = 0; j < alreadySelectedQuestions.length; j++) {
                     // Check if the random number has already been selected
@@ -300,15 +298,21 @@ contract Gurukul {
     }
 
     /**
-     * @dev Function to fetch a pseudo-random value
+     * @dev Fast pseudo-random number generator using block data
+     * @notice Uses block.prevrandao (beacon chain randomness) + nonce for unpredictability
+     * @notice Suitable for gaming - NOT for high-stakes financial operations
+     * @notice Can be upgraded to Chainlink VRF in future when available on Somnia
+     * @return Random uint64 value
      */
-    function _revertibleRandom() private view returns (uint64) {
-        // Static call to the Cadence Arch contract's revertibleRandom function
-        (bool ok, bytes memory data) = i_cadenceArch.staticcall(abi.encodeWithSignature("revertibleRandom()"));
-        require(ok, "Failed to fetch a random number through Cadence Arch");
-        uint64 output = abi.decode(data, (uint64));
-        // Return the random value
-        return output;
+    function _pseudoRandom() private returns (uint64) {
+        s_randomNonce++;
+        return uint64(uint256(keccak256(abi.encodePacked(
+            block.timestamp,
+            block.prevrandao,      // Beacon chain randomness (post-merge Ethereum)
+            msg.sender,
+            s_randomNonce,
+            block.number
+        ))));
     }
 
     /* Helper Getter Functions */

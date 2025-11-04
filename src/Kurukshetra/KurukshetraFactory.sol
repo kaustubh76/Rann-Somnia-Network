@@ -76,7 +76,6 @@ contract KurukshetraFactory {
     mapping(address => IYodhaNFT.Ranking) private arenaRankings;
     address private immutable i_rannTokenAddress;
     address private immutable i_nearAiPublicKey;
-    address private immutable i_cadenceArch;
     address private immutable i_yodhaNFTCollection;
 
     modifier onlyArenas() {
@@ -91,7 +90,6 @@ contract KurukshetraFactory {
      * @param _costToDefluence The cost to defluence an arena
      * @param _rannTokenAddress The address of the Rann token contract
      * @param _nearAiPublicKey The public key for Near AI
-     * @param _cadenceArch The address of the Cadence architecture
      * @param _yodhaNFTCollection The address of the Yodha NFT collection
      * @param _betAmount The initial bet amount for the arenas
      */
@@ -100,7 +98,6 @@ contract KurukshetraFactory {
         uint256 _costToDefluence,
         address _rannTokenAddress,
         address _nearAiPublicKey,
-        address _cadenceArch,
         address _yodhaNFTCollection,
         uint256 _betAmount
     ) {
@@ -108,9 +105,6 @@ contract KurukshetraFactory {
             revert KurukshetraFactory__InvalidAddress();
         }
         if (_nearAiPublicKey == address(0)) {
-            revert KurukshetraFactory__InvalidAddress();
-        }
-        if (_cadenceArch == address(0)) {
             revert KurukshetraFactory__InvalidAddress();
         }
         if (_yodhaNFTCollection == address(0)) {
@@ -131,7 +125,6 @@ contract KurukshetraFactory {
             _costToDefluence,
             _rannTokenAddress,
             _nearAiPublicKey,
-            _cadenceArch,
             _yodhaNFTCollection,
             _betAmount,
             IYodhaNFT.Ranking.UNRANKED
@@ -142,7 +135,6 @@ contract KurukshetraFactory {
             _costToDefluence * 2,
             _rannTokenAddress,
             _nearAiPublicKey,
-            _cadenceArch,
             _yodhaNFTCollection,
             _betAmount * 2,
             IYodhaNFT.Ranking.BRONZE
@@ -153,7 +145,6 @@ contract KurukshetraFactory {
             _costToDefluence * 3,
             _rannTokenAddress,
             _nearAiPublicKey,
-            _cadenceArch,
             _yodhaNFTCollection,
             _betAmount * 3,
             IYodhaNFT.Ranking.SILVER
@@ -164,7 +155,6 @@ contract KurukshetraFactory {
             _costToDefluence * 4,
             _rannTokenAddress,
             _nearAiPublicKey,
-            _cadenceArch,
             _yodhaNFTCollection,
             _betAmount * 4,
             IYodhaNFT.Ranking.GOLD
@@ -175,7 +165,6 @@ contract KurukshetraFactory {
             _costToDefluence * 5,
             _rannTokenAddress,
             _nearAiPublicKey,
-            _cadenceArch,
             _yodhaNFTCollection,
             _betAmount * 5,
             IYodhaNFT.Ranking.PLATINUM
@@ -199,7 +188,6 @@ contract KurukshetraFactory {
 
         i_rannTokenAddress = _rannTokenAddress;
         i_nearAiPublicKey = _nearAiPublicKey;
-        i_cadenceArch = _cadenceArch;
         i_yodhaNFTCollection = _yodhaNFTCollection;
     }
 
@@ -228,7 +216,6 @@ contract KurukshetraFactory {
             _costToDefluence,
             i_rannTokenAddress,
             i_nearAiPublicKey,
-            i_cadenceArch,
             i_yodhaNFTCollection,
             _betAmount,
             _ranking
@@ -269,10 +256,6 @@ contract KurukshetraFactory {
 
     function getRannTokenAddress() external view returns (address) {
         return i_rannTokenAddress;
-    }
-
-    function getCadenceArch() external view returns (address) {
-        return i_cadenceArch;
     }
 
     function getYodhaNFTCollection() external view returns (address) {

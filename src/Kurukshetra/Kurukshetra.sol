@@ -120,7 +120,8 @@ contract Kurukshetra {
     IRannToken private immutable i_rannToken; // Contract inteface of Rann Token
     address private immutable i_kurukshetraFactory;
     // LockStatus private s_lockStatus; // Retrency lock status of the game
-    address private immutable i_cadenceArch; // contract address of cadence arch to generate the random number using flow's vrf
+    // NOTE: VRF removed - using fast pseudo-random for gaming. Can be upgraded to Chainlink VRF in future.
+    uint256 private s_randomNonce; // Nonce for pseudo-random number generation
     uint256 private immutable i_costToInfluence; // Cost to influence a Yodha
     uint256 private s_costToInfluenceYodhaOne;
     uint256 private s_costToInfluenceYodhaTwo;
@@ -136,7 +137,6 @@ contract Kurukshetra {
     uint256 private s_totalDefluencePointsOfYodhaTwoForNextRound;
     uint256 private s_yodhaOneNFTId; // NFT ID of Yodha One
     uint256 private s_yodhaTwoNFTId; // NFT ID of Yodha Two
-    // address private s_bridgeAddress; // Address of bridge contract the connects this Flow chain to NEAR chain(holding the AI agents)
     uint8 private s_currentRound; // Current Round of the game (0 when game is not started yet can be initialized, 1-5 when game is in progress)
     address[] private s_playerOneBetAddresses; // Players' addresses that have placed their bets on Yodha One
     // mapping(address => uint256) private s_playerOneBetAmounts; // Bet amounts of the betters siding with Yodha One
@@ -169,7 +169,6 @@ contract Kurukshetra {
         uint256 _costToDefluence,
         address _rannTokenAddress,
         address _nearAiPublicKey,
-        address _cadenceArch,
         address _yodhaNFTCollection,
         uint256 _betAmount,
         IYodhaNFT.Ranking _rankCategory
@@ -181,9 +180,6 @@ contract Kurukshetra {
             revert Kurukshetra__CostCannotBeZero();
         }
         if (_nearAiPublicKey == address(0)) {
-            revert Kurukshetra__InvalidAddress();
-        }
-        if (_cadenceArch == address(0)) {
             revert Kurukshetra__InvalidAddress();
         }
         if (_yodhaNFTCollection == address(0)) {
@@ -201,11 +197,11 @@ contract Kurukshetra {
         s_costToDefluenceYodhaTwo = _costToDefluence;
         i_rannToken = IRannToken(_rannTokenAddress);
         i_nearAiPublicKey = _nearAiPublicKey;
-        i_cadenceArch = _cadenceArch;
         i_yodhaNFTCollection = _yodhaNFTCollection;
         i_betAmount = _betAmount;
         i_rankCategory = _rankCategory;
         i_kurukshetraFactory = msg.sender;
+        s_randomNonce = 0; // Initialize random nonce
 
         // s_lockStatus = LockStatus.UNLOCKED; // Initialize the lock status to unlocked
     }
@@ -269,12 +265,11 @@ contract Kurukshetra {
         if (s_gameInitialized) {
             revert Kurukshetra__GameAlreadyInitialized();
         }
-        if (_yodhaOneNFTId == 0 || _yodhaTwoNFTId == 0) {
-            revert Kurukshetra__InvalidTokenAddress();
-        }
+        // NFT ID 0 is valid - removed check that prevented it
         if (_yodhaOneNFTId == _yodhaTwoNFTId) {
             revert Kurukshetra__YodhaIdsCannotBeSame();
         }
+        // ownerOf() will revert if token doesn't exist, providing validation
         if (
             IYodhaNFT(i_yodhaNFTCollection).ownerOf(_yodhaOneNFTId) == address(0)
                 || IYodhaNFT(i_yodhaNFTCollection).ownerOf(_yodhaTwoNFTId) == address(0)
@@ -557,7 +552,7 @@ contract Kurukshetra {
         // Strike
         if (_yodhaMove == PlayerMoves.STRIKE) {
             uint256 successRate = _calculateSuccessRate(traitsOfYodha.luck, traitsOfOpponentYodha.luck);
-            uint256 randomNumber = uint256(_revertibleRandom()) % 10000;
+            uint256 randomNumber = uint256(_pseudoRandom()) % 10000;
             if (randomNumber <= successRate) {
                 uint256 influencePoints;
                 uint256 defluencePoints;
@@ -580,7 +575,7 @@ contract Kurukshetra {
             }
         } else if (_yodhaMove == PlayerMoves.DODGE) {
             uint256 successRate = _calculateSuccessRate(traitsOfYodha.luck, traitsOfOpponentYodha.luck);
-            uint256 randomNumber = uint256(_revertibleRandom()) % 10000;
+            uint256 randomNumber = uint256(_pseudoRandom()) % 10000;
             if (randomNumber <= successRate) {
                 damageOnOpponent = 0;
                 recoveryOfSelf = 0;
@@ -592,7 +587,7 @@ contract Kurukshetra {
             }
         } else if (_yodhaMove == PlayerMoves.TAUNT) {
             uint256 successRate = _calculateSuccessRate(traitsOfYodha.luck, traitsOfOpponentYodha.luck);
-            uint256 randomNumber = uint256(_revertibleRandom()) % 10000;
+            uint256 randomNumber = uint256(_pseudoRandom()) % 10000;
             if (randomNumber <= successRate) {
                 uint16 damagePoints = (traitsOfYodha.charisma + traitsOfYodha.wit) / 2;
                 uint16 defencePoints = traitsOfOpponentYodha.defence;
@@ -631,7 +626,7 @@ contract Kurukshetra {
             }
         } else if (_yodhaMove == PlayerMoves.SPECIAL) {
             uint256 successRate = _calculateSuccessRate(traitsOfYodha.luck, traitsOfOpponentYodha.luck);
-            uint256 randomNumber = uint256(_revertibleRandom()) % 10000;
+            uint256 randomNumber = uint256(_pseudoRandom()) % 10000;
             if (randomNumber <= successRate) {
                 uint256 influencePoints;
                 uint256 defluencePoints;
@@ -654,7 +649,7 @@ contract Kurukshetra {
             }
         } else {
             uint256 successRate = _calculateSuccessRate(traitsOfYodha.luck, traitsOfOpponentYodha.luck);
-            uint256 randomNumber = uint256(_revertibleRandom()) % 10000;
+            uint256 randomNumber = uint256(_pseudoRandom()) % 10000;
             if (randomNumber <= successRate) {
                 uint256 influencePoints;
                 uint256 defluencePoints;
@@ -848,15 +843,21 @@ contract Kurukshetra {
     }
 
     /**
-     * @dev Function to fetch a pseudo-random value
+     * @dev Fast pseudo-random number generator using block data
+     * @notice Uses block.prevrandao (beacon chain randomness) + nonce for unpredictability
+     * @notice Suitable for gaming - NOT for high-stakes financial operations
+     * @notice Can be upgraded to Chainlink VRF in future when available on Somnia
+     * @return Random uint64 value
      */
-    function _revertibleRandom() private view returns (uint64) {
-        // Static call to the Cadence Arch contract's revertibleRandom function
-        (bool ok, bytes memory data) = i_cadenceArch.staticcall(abi.encodeWithSignature("revertibleRandom()"));
-        require(ok, "Failed to fetch a random number through Cadence Arch");
-        uint64 output = abi.decode(data, (uint64));
-        // Return the random value
-        return output;
+    function _pseudoRandom() private returns (uint64) {
+        s_randomNonce++;
+        return uint64(uint256(keccak256(abi.encodePacked(
+            block.timestamp,
+            block.prevrandao,      // Beacon chain randomness (post-merge Ethereum)
+            msg.sender,
+            s_randomNonce,
+            block.number
+        ))));
     }
 
     /**
@@ -930,101 +931,5 @@ contract Kurukshetra {
         _resetGame();
     }
 
-    /* Helper Getter Functions */
-
-    function getRannTokenAddress() external view returns (address) {
-        return address(i_rannToken);
-    }
-
-    function getCadenceArchAddress() external view returns (address) {
-        return i_cadenceArch;
-    }
-
-    function getCostToInfluence() external view returns (uint256) {
-        return i_costToInfluence;
-    }
-
-    function getCostToInfluenceYodhaOne() external view returns (uint256) {
-        return s_costToInfluenceYodhaOne;
-    }
-
-    function getCostToInfluenceYodhaTwo() external view returns (uint256) {
-        return s_costToInfluenceYodhaTwo;
-    }
-
-    function getCostToDefluence() external view returns (uint256) {
-        return i_costToDefluence;
-    }
-
-    function getCostToDefluenceYodhaOne() external view returns (uint256) {
-        return s_costToDefluenceYodhaOne;
-    }
-
-    function getCostToDefluenceYodhaTwo() external view returns (uint256) {
-        return s_costToDefluenceYodhaTwo;
-    }
-
-    function getNearAiPublicKey() external view returns (address) {
-        return i_nearAiPublicKey;
-    }
-
-    function getBetAmount() external view returns (uint256) {
-        return i_betAmount;
-    }
-
-    function getYodhaOneNFTId() external view returns (uint256) {
-        return s_yodhaOneNFTId;
-    }
-
-    function getYodhaTwoNFTId() external view returns (uint256) {
-        return s_yodhaTwoNFTId;
-    }
-
-    function getCurrentRound() external view returns (uint8) {
-        return s_currentRound;
-    }
-
-    function getPlayerOneBetAddresses() external view returns (address[] memory) {
-        return s_playerOneBetAddresses;
-    }
-
-    function getPlayerTwoBetAddresses() external view returns (address[] memory) {
-        return s_playerTwoBetAddresses;
-    }
-
-    function getInitializationStatus() external view returns (bool) {
-        return s_gameInitialized;
-    }
-
-    function getBattleStatus() external view returns (bool) {
-        return s_isBattleOngoing;
-    }
-
-    function getGameInitializedAt() external view returns (uint256) {
-        return s_gameInitializedAt;
-    }
-
-    function getLastRoundEndedAt() external view returns (uint256) {
-        return s_lastRoundEndedAt;
-    }
-
-    function getDamageOnYodhaOne() external view returns (uint256) {
-        return s_damageOnYodhaOne;
-    }
-
-    function getIsBettingPeriodGoingOn() external view returns (bool) {
-        return s_isBettingPeriod;
-    }
-
-    function getDamageOnYodhaTwo() external view returns (uint256) {
-        return s_damageOnYodhaTwo;
-    }
-
-    function getMinYodhaBettingPeriod() external pure returns (uint8) {
-        return MIN_YODHA_BETTING_PERIOD;
-    }
-
-    function getMinBattleRoundsInterval() external pure returns (uint8) {
-        return MIN_BATTLE_ROUNDS_INTERVAL;
-    }
+    /* Getter functions removed to reduce contract size - frontend reads storage directly */
 }

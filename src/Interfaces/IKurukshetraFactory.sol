@@ -80,12 +80,6 @@ interface IKurukshetraFactory {
     function getRannTokenAddress() external view returns (address);
 
     /**
-     * @dev Returns the Cadence architecture address
-     * @return The address of the Cadence architecture
-     */
-    function getCadenceArch() external view returns (address);
-
-    /**
      * @dev Returns the Yodha NFT collection address
      * @return The address of the Yodha NFT collection
      */
