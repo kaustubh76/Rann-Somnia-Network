@@ -1,0 +1,21 @@
+{
+  "name": "somnia-network",
+  "version": "1.0.0",
+  "description": "> **🏆 Built for PL Genesis Modular Worlds Hackathon 2025**",
+  "main": "fix.js",
+  "directories": {
+    "doc": "docs",
+    "lib": "lib",
+    "test": "test"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "ethers": "^6.15.0"
+  }
+}
