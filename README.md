@@ -10,10 +10,10 @@ An innovative Web3 gaming platform where AI-powered warrior NFTs battle autonomo
 ## Experience Rann
 
 **Quick Start Guide:**
-1. **Connect Wallet**: MetaMask or compatible wallet for Flow Testnet
-2. **Required Extra Wallet**: Required Near compatible Wallet for AI useage
-3. **Get Test Tokens**: Use the faucet to get Flow tokens
-4. **Mint RANN**: Exchange Flow tokens for RANN tokens (1:1 ratio)
+1. **Connect Wallet**: MetaMask or compatible wallet for Somnia Testnet
+2. **Required Extra Wallet**: Required Near compatible Wallet for AI usage
+3. **Get Test Tokens**: Use the faucet to get STT (Somnia test tokens)
+4. **Mint RANN**: Exchange STT tokens for RANN tokens (1:1 ratio)
 5. **Create Warrior**: Upload image, AI generates traits automatically
 6. **Train & Battle**: Improve your warrior and enter autonomous battles
 
@@ -21,12 +21,12 @@ An innovative Web3 gaming platform where AI-powered warrior NFTs battle autonomo
 - 🤖 **AI-Powered Combat**: Warriors make autonomous decisions using NEAR AI
 - 🏆 **Real Rewards**: Earn RANN tokens through strategic gameplay
 - 🎨 **Dynamic NFTs**: Warrior traits evolve based on training and battles
-- 🌊 **Cross-Chain**: NEAR AI intelligence meets Flow blockchain scalability
+- 🌊 **Cross-Chain**: NEAR AI intelligence meets Somnia blockchain scalability
 - 🔥 **Live Betting**: Real-time betting on autonomous battles
 
 ## Introduction
 
-Rann represents a paradigm shift in Web3 gaming, introducing the world's first fully autonomous AI-powered battle arena where warriors fight using advanced machine learning algorithms. Built on Flow blockchain for scalability and powered by NEAR AI agents for intelligence, Rann creates an ecosystem where every battle is unique, unpredictable, and economically rewarding.
+Rann represents a paradigm shift in Web3 gaming, introducing the world's first fully autonomous AI-powered battle arena where warriors fight using advanced machine learning algorithms. Built on Somnia blockchain for scalability and powered by NEAR AI agents for intelligence, Rann creates an ecosystem where every battle is unique, unpredictable, and economically rewarding.
 
 ### The Vision
 In traditional gaming, players are limited by manual control and predetermined outcomes. Rann breaks these boundaries by creating truly autonomous digital warriors that learn, adapt, and evolve based on their experiences. Each Yodha (warrior) NFT is not just a static asset but a living, breathing AI entity with its own personality, fighting style, and strategic intelligence.
@@ -46,7 +46,7 @@ In traditional gaming, players are limited by manual control and predetermined o
 - **Evolutionary Gameplay**: Warriors learn and adapt from every battle experience
 
 ### Key Innovations
-1. **Cross-Chain AI Integration**: First platform to successfully integrate NEAR AI agents with Flow blockchain
+1. **Cross-Chain AI Integration**: First platform to successfully integrate NEAR AI agents with Somnia blockchain
 2. **Autonomous Combat System**: Warriors battle without human intervention using advanced AI decision-making
 3. **Dynamic Trait Evolution**: Warrior characteristics change based on battle outcomes and training
 4. **Economic Sustainability**: Self-sustaining tokenomics with multiple revenue streams
@@ -146,9 +146,28 @@ In traditional gaming, players are limited by manual control and predetermined o
 - **Leaderboards**: Global and arena-specific rankings
 - **Achievement System**: Badges and titles for exceptional performance
 
-## Flow Integration
-We are building the game on Flow chain because of its speed, We store each and every micro details of transactions and every game states on chain, and to make this possible for our game we need a very fast chain.
-Also one of other major reason is the VRF service that flow provides natively. Unlike other oracles, which generates random number in like 40-60 seconds, Flow does the same in 1-2 seconds. Since our main battle mechanies depends or VRF (hit/miss), we had to generate a random number 2 times in a single round = 10 minutes in a single battle, which obviously makes other oracles useless.
+## Custom VRF Implementation
+
+RANN uses a custom pseudo-random VRF implementation optimized for Somnia's high-throughput environment. Unlike Chainlink VRF which takes 40-60 seconds per request, our custom solution provides instant randomness using multiple entropy sources:
+
+### Why Custom VRF?
+- **Instant Results**: No oracle callback delays - battles proceed in real-time
+- **Zero External Costs**: No LINK tokens or oracle fees required
+- **Gas Efficient**: Single function call per random number (~2,000 gas)
+- **Perfect for Gaming**: Ideal for hit/miss calculations and battle mechanics
+- **Somnia Optimized**: Leverages Somnia's 400k+ TPS for seamless gameplay
+
+### Technical Implementation
+Our VRF combines 5 entropy sources:
+1. **block.prevrandao** - Beacon chain randomness (post-merge)
+2. **block.timestamp** - Temporal entropy
+3. **msg.sender** - Address-based variability
+4. **nonce** - Incremental counter preventing replay attacks
+5. **block.number** - Block-based randomness
+
+This enables our 6-round autonomous battles to execute seamlessly without the 10+ minute delays that would occur with traditional oracle-based VRF solutions.
+
+**Contract Implementation**: [src/Kurukshetra/Kurukshetra.sol:852-861](src/Kurukshetra/Kurukshetra.sol#L852-L861)
 
 ## NEAR Integration
 1. First, we are using, attributes generator event, [Link](https://app.near.ai/agents/samkitsoni.near/attributes-generator/latest). We can desicribe any personality or just name a famous frictional/non-frictional personality to this agent and it will generate the personality attributes in the required format. For example, intents can be passed like:
@@ -366,8 +385,8 @@ Assistant: {
 }
 ```
 
-### How we are handeling cross-chain verification:
-- The main authentication part that we had to implement was when working with the traits assigning part. When we fetch the response from the NEAR AI agent, we sign it(ECDSA signature) using a pre-defined private key and then passes the signed data along with the response to the function in the contract on the FLOW chain. The contract already have the public key associated the one in the backed, as soon as the function is called it first verifies that the data is signed by the correct private key or not. If yes, then only it starts further process.
+### How we are handling cross-chain verification:
+- The main authentication part that we had to implement was when working with the traits assigning part. When we fetch the response from the NEAR AI agent, we sign it(ECDSA signature) using a pre-defined private key and then passes the signed data along with the response to the function in the contract on the Somnia blockchain. The contract already has the public key associated with the backend, and as soon as the function is called it first verifies that the data is signed by the correct private key. If verified, it proceeds with the trait assignment.
 - Following is the example of function, assignTraitsAndMoves function which is called upon the generation of second agent's output:
 ```solidity
 /**
@@ -446,19 +465,20 @@ Assistant: {
 This flowchart demonstrates:
 - **User Interaction Flow**: From wallet connection to battle participation
 - **AI Agent Integration**: How NEAR AI agents process data and make decisions
-- **Cross-Chain Communication**: Data flow between NEAR AI and Flow blockchain
+- **Cross-Chain Communication**: Data flow between NEAR AI and Somnia blockchain
 - **Game Master Automation**: Automated battle execution and state management
 - **Smart Contract Interactions**: How different contracts communicate and update state
 
 ## Tech Stack
 
 ### Blockchain & Smart Contracts
-- **Flow Blockchain**: High-performance blockchain for scalable dApps
-  - **Network**: Flow Testnet (Chain ID: 545)
-  - **Consensus**: Proof of Stake with unique multi-role architecture
-  - **Transaction Speed**: 1-2 second finality
+- **Somnia Blockchain**: High-performance blockchain for scalable dApps
+  - **Network**: Somnia Testnet (Chain ID: 50312)
+  - **Consensus**: Proof of Stake with high throughput
+  - **Transaction Speed**: Sub-second finality
+  - **TPS**: 400,000+ transactions per second
   - **Gas Efficiency**: Optimized for gaming applications
-  - **Smart Contract Language**: Solidity with Flow-specific optimizations
+  - **Smart Contract Language**: Solidity (EVM compatible)
 
 - **Foundry Framework**: Complete toolkit for smart contract development
 
@@ -545,14 +565,14 @@ This flowchart demonstrates:
 
 ### Contract Addresses
 
-#### Flow (Chain ID: 545)
+#### Somnia Testnet (Chain ID: 50312)
 | Contract Name | Contract Address | Explorer |
 |---------------|------------------|----------|
-| **RannToken** | `0x7465365aEeE1bD38ce6d80EaeDc530fCDEF691dC` | [evm-testnet.flowscan.io](https://evm-testnet.flowscan.io/address/0x7465365aEeE1bD38ce6d80EaeDc530fCDEF691dC?tab=index) |
-| **YodhaNFT** | `0x96A00495635e6d4691268d6f8EA9e673a513CAC7` | [evm-testnet.flowscan.io](https://evm-testnet.flowscan.io/address/0x96A00495635e6d4691268d6f8EA9e673a513CAC7) |
-| **KurukshetraFactory** | `0xBc6312ff604e18905229c24E716Ab018995796BE` | [evm-testnet.flowscan.io](https://evm-testnet.flowscan.io/address/0xBc6312ff604e18905229c24E716Ab018995796BE) |
-| **Bazaar** | `0x5a4A13709F9Dad9ddE4fF229d8393364eE264b46` | [evm-testnet.flowscan.io](https://evm-testnet.flowscan.io/address/0x5a4A13709F9Dad9ddE4fF229d8393364eE264b46) |
-| **Gurukul** | `0x81428A5620423d5F51eB60c9614dfB20001799e6` | [evm-testnet.flowscan.io](https://evm-testnet.flowscan.io/address/0x81428A5620423d5F51eB60c9614dfB20001799e6) |
+| **RannToken** | `0x4bDc5DE7E1e01686172c68E1ACf5Fcd7413706c1` | [shannon-explorer.somnia.network](https://shannon-explorer.somnia.network/address/0x4bDc5DE7E1e01686172c68E1ACf5Fcd7413706c1) |
+| **YodhaNFT** | `0xd5D942cc550DC4f7885B5dc873ADB839Bfc203bF` | [shannon-explorer.somnia.network](https://shannon-explorer.somnia.network/address/0xd5D942cc550DC4f7885B5dc873ADB839Bfc203bF) |
+| **Bazaar** | `0x828A4f80312F62D4BbAbCD9438Dc3B6fD1d69A34` | [shannon-explorer.somnia.network](https://shannon-explorer.somnia.network/address/0x828A4f80312F62D4BbAbCD9438Dc3B6fD1d69A34) |
+| **Gurukul** | `0x85Dd27a056dfF64B9d8fA6cf541c24F48049Afac` | [shannon-explorer.somnia.network](https://shannon-explorer.somnia.network/address/0x85Dd27a056dfF64B9d8fA6cf541c24F48049Afac) |
+| **KurukshetraFactory** | `0x61ED078E7ec87F3b0a738Db9bF7E67F8E35a3fbC` | [shannon-explorer.somnia.network](https://shannon-explorer.somnia.network/address/0x61ED078E7ec87F3b0a738Db9bF7E67F8E35a3fbC) |
 
 ### Component Architecture
 ```
@@ -620,12 +640,12 @@ Project Root/
 1. **Connect Your Wallet**
    - Click "Connect Wallet" in the top-right corner
    - Select your preferred wallet (MetaMask, WalletConnect, etc.)
-   - Ensure you're connected to Flow Testnet (Chain ID: 545)
+   - Ensure you're connected to Somnia Testnet (Chain ID: 50312)
    - Confirm the connection in your wallet
 
 2. **Acquire RANN Tokens**
-   - Make sure that you have Flow testnet tokens already . You can do this by visiting their token faucet
-   - Request testnet RANN tokens
+   - Make sure that you have Somnia testnet tokens (STT) already. You can get them from the Somnia faucet
+   - Mint RANN tokens by exchanging STT (1:1 ratio)
    - Verify token balance in your wallet
    - Approve token spending for platform contracts
 
@@ -738,7 +758,7 @@ Project Root/
 ### Innovation Highlights
 
 #### Technical Breakthroughs
-1. **First Cross-Chain AI Gaming Platform**: Successfully integrating NEAR AI with Flow blockchain
+1. **First Cross-Chain AI Gaming Platform**: Successfully integrating NEAR AI with Somnia blockchain
 2. **Autonomous Battle System**: Fully automated gameplay without human intervention
 3. **Dynamic NFT Evolution**: On-chain trait modification based on AI analysis
 4. **Real-time Economic Engine**: Live betting and reward distribution
@@ -780,7 +800,7 @@ Our automated game master system ensures battles execute flawlessly without huma
 - **npm**: Version 8.0.0 or higher (comes with Node.js)
 - **Foundry**: Latest version for smart contract development
 - **Git**: For version control
-- **Flow CLI**: For Flow blockchain interactions (optional)
+- **MetaMask**: Or any EVM-compatible wallet for Somnia Testnet
 
 ### 1. Clone the Repository
 ```bash
@@ -841,8 +861,8 @@ NEAR_AGENT_ACCOUNT_ID=your_near_account_id
 # ===== GAME MASTER CONFIGURATION =====
 NEXT_PUBLIC_GAME_MASTER_PRIVATE_KEY=your_game_master_private_key
 
-# ===== FLOW BLOCKCHAIN =====
-FLOW_TESTNET_RPC=https://testnet.evm.nodes.onflow.org
+# ===== SOMNIA BLOCKCHAIN =====
+SOMNIA_TESTNET_RPC=https://dream-rpc.somnia.network
 
 # ===== IPFS/PINATA CONFIGURATION =====
 PINATA_JWT=your_pinata_jwt_token
@@ -870,14 +890,14 @@ npm run dev
 ## Challenges & Solutions
 
 ### Challenge 1: Cross-Chain AI Integration
-**Problem**: Connecting NEAR AI agents with Flow blockchain contracts presented unprecedented technical challenges
-- **API Compatibility**: NEAR AI agents and Flow blockchain use different communication protocols
+**Problem**: Connecting NEAR AI agents with Somnia blockchain contracts presented unprecedented technical challenges
+- **API Compatibility**: NEAR AI agents and Somnia blockchain use different communication protocols
 - **Authentication**: Secure authentication between disparate blockchain ecosystems
 - **Latency Issues**: Network delays affecting real-time battle execution
 - **Data Format Conversion**: Converting AI responses to blockchain-compatible formats
 
 **Solution**:
-- **Custom API Layer**: Developed middleware to translate between NEAR and Flow protocols
+- **Custom API Layer**: Developed middleware to translate between NEAR and Somnia protocols
 - **Authentication Pipeline**: Implemented secure token-based authentication with signature verification
 - **Response Caching**: Strategic caching to reduce latency for repeated AI queries
 - **Data Normalization**: Standardized data formats for seamless communication
